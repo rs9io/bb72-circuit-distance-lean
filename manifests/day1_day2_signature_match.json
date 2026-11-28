@@ -1,0 +1,227 @@
+{
+  "pinned_sources": {
+    "ibm_repo": "sbravyi/BivariateBicycleCodes@fa77e33",
+    "ibm_decoder_setup_sha256": "e919e1830b88468c5d257c0119656576a7999f92743dfeccd389a967524b3d2c",
+    "tropidist_commit": "b03ec2d4077f287f89f97b5c2c16ce5ce17c2c58",
+    "stim_version": "1.16.0",
+    "numpy_version": "2.5.5",
+    "bb72_params": {
+      "ell": 6,
+      "m": 6,
+      "a": [
+        3,
+        1,
+        2
+      ],
+      "b": [
+        3,
+        1,
+        2
+      ],
+      "cycles": 6,
+      "noiseless_tail_cycles": 2
+    },
+    "schedule_standard": {
+      "sX": [
+        null,
+        1,
+        4,
+        3,
+        5,
+        0,
+        2
+      ],
+      "sZ": [
+        3,
+        5,
+        0,
+        1,
+        2,
+        4,
+        null
+      ]
+    },
+    "schedule_comparison_d3": {
+      "sX": [
+        null,
+        0,
+        3,
+        1,
+        4,
+        2,
+        5
+      ],
+      "sZ": [
+        2,
+        5,
+        1,
+        4,
+        0,
+        3,
+        null
+      ]
+    }
+  },
+  "sectors": {
+    "X": {
+      "basis_memory": "Z",
+      "total_single_fault_alternatives": 9072,
+      "ibm_distinct_columns": 2268,
+      "stim_distinct_columns": 2268,
+      "forward_distinct_columns": 2268,
+      "exact_3way_match": true,
+      "weight6_witness_qubits": [
+        0,
+        3,
+        6,
+        12,
+        27,
+        30
+      ],
+      "weight6_witness_detectors_flipped": 0,
+      "weight6_witness_observables_flipped": [
+        0,
+        2,
+        10,
+        11
+      ],
+      "analysis": {
+        "distinct_nonzero_full_sigs": 2268,
+        "zero_coarse_temporal_variants": 252,
+        "coarse_keys": 180,
+        "coarse_orbits": 5,
+        "coarse_orbit_sizes": [
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "w14_conflicts": 0,
+        "bad_w5_supports": 36,
+        "bad_w5_orbits": 1,
+        "bad_w5_orbit_sizes": [
+          36
+        ],
+        "separators_found": 36,
+        "separator_weight_min": 16,
+        "separator_weight_max": 16,
+        "bucket_max_size": 19
+      }
+    },
+    "Z": {
+      "basis_memory": "X",
+      "total_single_fault_alternatives": 9072,
+      "ibm_distinct_columns": 2232,
+      "stim_distinct_columns": 2232,
+      "forward_distinct_columns": 2232,
+      "exact_3way_match": true,
+      "weight6_witness_qubits": [
+        0,
+        1,
+        2,
+        3,
+        20,
+        22
+      ],
+      "weight6_witness_detectors_flipped": 0,
+      "weight6_witness_observables_flipped": [
+        0,
+        1,
+        4,
+        8,
+        9,
+        11
+      ],
+      "analysis": {
+        "distinct_nonzero_full_sigs": 2232,
+        "zero_coarse_temporal_variants": 216,
+        "coarse_keys": 180,
+        "coarse_orbits": 5,
+        "coarse_orbit_sizes": [
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "w14_conflicts": 0,
+        "bad_w5_supports": 252,
+        "bad_w5_orbits": 7,
+        "bad_w5_orbit_sizes": [
+          36,
+          36,
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "separators_found": 252,
+        "separator_weight_min": 6,
+        "separator_weight_max": 16,
+        "bucket_max_size": 19
+      }
+    }
+  },
+  "comparison_d3_schedule": {
+    "X": {
+      "stim_exact_match": true,
+      "distinct_columns": 2268,
+      "weight3_witness": {
+        "witness_locations": [
+          {
+            "alt_id": 1010,
+            "loc_id": 396,
+            "cycle": 0,
+            "slot": 5,
+            "kind": "CNOT_X",
+            "wires": [
+              "Xcheck:0",
+              "data:2"
+            ],
+            "pauli": "XX",
+            "cost": 1
+          },
+          {
+            "alt_id": 1052,
+            "loc_id": 410,
+            "cycle": 0,
+            "slot": 5,
+            "kind": "CNOT_X",
+            "wires": [
+              "Xcheck:14",
+              "data:16"
+            ],
+            "pauli": "XX",
+            "cost": 1
+          },
+          {
+            "alt_id": 1094,
+            "loc_id": 424,
+            "cycle": 0,
+            "slot": 5,
+            "kind": "CNOT_X",
+            "wires": [
+              "Xcheck:28",
+              "data:24"
+            ],
+            "pauli": "XX",
+            "cost": 1
+          }
+        ],
+        "detectors_flipped": 0,
+        "observables_flipped": [
+          3,
+          8
+        ],
+        "no_weight_1_or_2_silent_logical": true
+      }
+    },
+    "Z": {
+      "stim_exact_match": true,
+      "distinct_columns": 2232,
+      "weight3_witness": null
+    }
+  }
+}

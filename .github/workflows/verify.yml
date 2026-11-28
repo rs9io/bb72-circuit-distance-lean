@@ -1,0 +1,48 @@
+name: Verify BB72 Lean 4 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build all 16 Lean modules sequentially (predictable single-module peak RSS)
+        run: |
+          for mod in \
+            BB72CircuitDistance.BitOps \
+            BB72CircuitDistance.BB72Code \
+            BB72CircuitDistance.Circuit \
+            BB72CircuitDistance.SearchCore \
+            BB72CircuitDistance.PinnedStim \
+            BB72CircuitDistance.StimParser \
+            BB72CircuitDistance.ScheduleValidity \
+            BB72CircuitDistance.SectorXCert \
+            BB72CircuitDistance.SectorZCert \
+            BB72CircuitDistance.CertR3 \
+            BB72CircuitDistance.CertR12 \
+            BB72CircuitDistance.AltD6Cert \
+            BB72CircuitDistance.ScheduleSuite \
+            BB72CircuitDistance.AllRoundsPersistence \
+            BB72CircuitDistance.MainTheorems \
+            BB72CircuitDistance; do
+            lake build "$mod"
+          done
+
+      - name: Run fail-closed hygiene, evaluated .stim byte, full-module axiom, and leanchecker audit
+        run: |
+          bash scripts/ci_audit.sh

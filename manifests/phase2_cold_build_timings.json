@@ -1,0 +1,184 @@
+{
+  "total_sequential_wall_s": 2277.91,
+  "total_user_s": 2262.94,
+  "max_rss_gib": 10.06,
+  "total_olean_mib": 540.14,
+  "modules": [
+    {
+      "module": "BB72CircuitDistance.BitOps",
+      "wall_s": 1.61,
+      "user_s": 0.88,
+      "peak_rss_gib": 0.66,
+      "src_kib": 18.6,
+      "olean_mib": 0.58,
+      "src_bytes": 19029,
+      "olean_bytes": 603072
+    },
+    {
+      "module": "BB72CircuitDistance.BB72Code",
+      "wall_s": 5.83,
+      "user_s": 10.82,
+      "peak_rss_gib": 1.09,
+      "src_kib": 23.1,
+      "olean_mib": 3.26,
+      "src_bytes": 23660,
+      "olean_bytes": 3418120
+    },
+    {
+      "module": "BB72CircuitDistance.Circuit",
+      "wall_s": 4.2,
+      "user_s": 4.43,
+      "peak_rss_gib": 0.67,
+      "src_kib": 50.9,
+      "olean_mib": 4.03,
+      "src_bytes": 52156,
+      "olean_bytes": 4227080
+    },
+    {
+      "module": "BB72CircuitDistance.SearchCore",
+      "wall_s": 2.62,
+      "user_s": 4.29,
+      "peak_rss_gib": 0.67,
+      "src_kib": 87.9,
+      "olean_mib": 4.82,
+      "src_bytes": 89996,
+      "olean_bytes": 5054872
+    },
+    {
+      "module": "BB72CircuitDistance.PinnedStim",
+      "wall_s": 1.57,
+      "user_s": 0.71,
+      "peak_rss_gib": 0.67,
+      "src_kib": 203.6,
+      "olean_mib": 2.08,
+      "src_bytes": 208442,
+      "olean_bytes": 2178368
+    },
+    {
+      "module": "BB72CircuitDistance.StimParser",
+      "wall_s": 235.46,
+      "user_s": 220.46,
+      "peak_rss_gib": 10.06,
+      "src_kib": 62.4,
+      "olean_mib": 3.33,
+      "src_bytes": 63890,
+      "olean_bytes": 3496768
+    },
+    {
+      "module": "BB72CircuitDistance.ScheduleValidity",
+      "wall_s": 172.76,
+      "user_s": 168.83,
+      "peak_rss_gib": 5.54,
+      "src_kib": 75.8,
+      "olean_mib": 3.15,
+      "src_bytes": 77621,
+      "olean_bytes": 3299688
+    },
+    {
+      "module": "BB72CircuitDistance.SectorXCert",
+      "wall_s": 134.71,
+      "user_s": 137.39,
+      "peak_rss_gib": 5.61,
+      "src_kib": 714.4,
+      "olean_mib": 89.46,
+      "src_bytes": 731594,
+      "olean_bytes": 93809808
+    },
+    {
+      "module": "BB72CircuitDistance.SectorZCert",
+      "wall_s": 132.91,
+      "user_s": 135.35,
+      "peak_rss_gib": 5.62,
+      "src_kib": 716.6,
+      "olean_mib": 89.66,
+      "src_bytes": 733848,
+      "olean_bytes": 94016264
+    },
+    {
+      "module": "BB72CircuitDistance.CertR3",
+      "wall_s": 121.37,
+      "user_s": 115.44,
+      "peak_rss_gib": 4.21,
+      "src_kib": 98.6,
+      "olean_mib": 4.25,
+      "src_bytes": 100931,
+      "olean_bytes": 4452512
+    },
+    {
+      "module": "BB72CircuitDistance.CertR12",
+      "wall_s": 724.48,
+      "user_s": 710.17,
+      "peak_rss_gib": 8.53,
+      "src_kib": 946.6,
+      "olean_mib": 14.45,
+      "src_bytes": 969353,
+      "olean_bytes": 15156064
+    },
+    {
+      "module": "BB72CircuitDistance.AltD6Cert",
+      "wall_s": 275.73,
+      "user_s": 283.22,
+      "peak_rss_gib": 6.92,
+      "src_kib": 1398.4,
+      "olean_mib": 148.92,
+      "src_bytes": 1431961,
+      "olean_bytes": 156154240
+    },
+    {
+      "module": "BB72CircuitDistance.ScheduleSuite",
+      "wall_s": 293.84,
+      "user_s": 303.78,
+      "peak_rss_gib": 7.07,
+      "src_kib": 2077.0,
+      "olean_mib": 162.88,
+      "src_bytes": 2126857,
+      "olean_bytes": 170794232
+    },
+    {
+      "module": "BB72CircuitDistance.AllRoundsPersistence",
+      "wall_s": 56.05,
+      "user_s": 59.01,
+      "peak_rss_gib": 3.73,
+      "src_kib": 146.7,
+      "olean_mib": 8.64,
+      "src_bytes": 150170,
+      "olean_bytes": 9056120
+    },
+    {
+      "module": "BB72CircuitDistance.MainTheorems",
+      "wall_s": 113.24,
+      "user_s": 107.65,
+      "peak_rss_gib": 3.13,
+      "src_kib": 30.5,
+      "olean_mib": 0.63,
+      "src_bytes": 31239,
+      "olean_bytes": 658040
+    },
+    {
+      "module": "BB72CircuitDistance",
+      "wall_s": 1.53,
+      "user_s": 0.51,
+      "peak_rss_gib": 0.67,
+      "src_kib": 0.6,
+      "olean_mib": 0.0,
+      "src_bytes": 576,
+      "olean_bytes": 2832
+    }
+  ],
+  "total_src_bytes": 6811323,
+  "total_src_mib": 6.5,
+  "total_olean_bytes": 566378080,
+  "fresh_parallel_cold_build": {
+    "command": "rm -rf .lake/build && /usr/bin/time -l lake build && bash scripts/ci_audit.sh",
+    "wall_s": 1121.42,
+    "user_s": 2525.54,
+    "sys_s": 84.85,
+    "max_rss_bytes": 10771316736,
+    "max_rss_gib": 10.03,
+    "project_modules_audited": 16,
+    "module_owned_theorem_entries_audited": 2045,
+    "project_custom_axioms": 0,
+    "headline_theorems_typechecked": 75,
+    "leanchecker_exit_code": 0
+  }
+}

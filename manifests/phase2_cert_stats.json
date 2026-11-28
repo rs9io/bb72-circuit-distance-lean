@@ -1,0 +1,127 @@
+{
+  "CertR3": {
+    "bytes": 100931,
+    "gen_sec": 0.339,
+    "sectors": {
+      "X": {
+        "total_bucket_entries": 1044,
+        "max_bucket_size": 10,
+        "separators": 1,
+        "gen_sec": 0.178
+      },
+      "Z": {
+        "total_bucket_entries": 1044,
+        "max_bucket_size": 10,
+        "separators": 9,
+        "gen_sec": 0.16
+      }
+    }
+  },
+  "CertR12": {
+    "bytes": 969353,
+    "gen_sec": 5.532,
+    "sectors": {
+      "X": {
+        "total_bucket_entries": 3960,
+        "max_bucket_size": 37,
+        "separators": 1,
+        "gen_sec": 2.804
+      },
+      "Z": {
+        "total_bucket_entries": 3960,
+        "max_bucket_size": 37,
+        "separators": 9,
+        "gen_sec": 2.726
+      }
+    }
+  },
+  "AltD6Cert": {
+    "bytes": 1431961,
+    "gen_sec": 1.238,
+    "sectors": {
+      "X": {
+        "pair_syns": 15211,
+        "separators": 3,
+        "gen_sec": 0.635
+      },
+      "Z": {
+        "pair_syns": 15211,
+        "separators": 1,
+        "gen_sec": 0.601
+      }
+    }
+  },
+  "ScheduleSuite": {
+    "bytes": 2126857,
+    "gen_sec": 3.843,
+    "schedules": {
+      "HookD5": {
+        "X": {
+          "target_d": 5,
+          "witness_locs": [
+            3934,
+            3936,
+            3951,
+            3960,
+            4013
+          ],
+          "gen_sec": 0.661
+        },
+        "Z": {
+          "target_d": 5,
+          "witness_locs": [
+            3311,
+            3393,
+            3744,
+            3752,
+            3771
+          ],
+          "gen_sec": 0.605
+        }
+      },
+      "HookD4": {
+        "X": {
+          "target_d": 4,
+          "witness_locs": [
+            338,
+            900,
+            979,
+            995
+          ],
+          "gen_sec": 0.701
+        },
+        "Z": {
+          "target_d": 4,
+          "witness_locs": [
+            218,
+            228,
+            307,
+            875
+          ],
+          "gen_sec": 0.667
+        }
+      },
+      "CompD3": {
+        "X": {
+          "target_d": 3,
+          "witness_locs": [
+            324,
+            338,
+            352
+          ],
+          "gen_sec": 0.619
+        },
+        "Z": {
+          "target_d": 3,
+          "witness_locs": [
+            144,
+            158,
+            172
+          ],
+          "gen_sec": 0.585
+        }
+      }
+    }
+  },
+  "total_gen_sec": 11.567
+}

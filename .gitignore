@@ -1,0 +1,23 @@
+# Lean 4 / Lake build artifacts
+.lake/
+
+# Python virtualenvs & bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# LaTeX intermediate files (keep paper/main.tex and paper/main.pdf)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~

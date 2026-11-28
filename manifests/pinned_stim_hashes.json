@@ -1,0 +1,20 @@
+{
+  "bb72_fa77e33_r6_z.stim": {
+    "bytes": 65568,
+    "lines": 599,
+    "dem_nonzero_cols": 2268,
+    "sha256": "320081c6da3576622e988f0a22dfdc859ea027756f42215ef052a4986f605623"
+  },
+  "bb72_fa77e33_r6_x.stim": {
+    "bytes": 65536,
+    "lines": 600,
+    "dem_nonzero_cols": 2232,
+    "sha256": "8aa8e33602442eeebd529454767a890fb4a8add231b68c5cd45bafb88f6bccaa"
+  },
+  "bb72_comparison_d3_r6_z.stim": {
+    "bytes": 65568,
+    "lines": 599,
+    "dem_nonzero_cols": 2268,
+    "sha256": "baa5c639c67331b6225bc69f96849de44921baacaf911d8436655c769980e61a"
+  }
+}

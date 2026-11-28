@@ -1,0 +1,312 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\GF}{\mathbb{F}_2}
+\newcommand{\dcirc}{d_{\mathrm{circ}}}
+\newcommand{\BB}{\mathrm{BB}_{72}}
+
+\title{\textbf{Kernel-Checked Circuit-Level Distance and All-Rounds Persistence for IBM's $\boldsymbol{[[72, 12, 6]]}$ Bivariate Bicycle Code in Lean~4}}
+
+\author{
+  Dale Richards-Smith\\
+  \small RS9 Systems (\href{https://rs9.com.au}{rs9.com.au})\\
+  \small \texttt{lab@rs9.com.au}
+}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fault-tolerant quantum low-density parity-check (qLDPC) syndrome-extraction circuits can lose half their static code distance to schedule-dependent hook errors, even when every noiseless syndrome cycle measures the exact check matrices. We present a Lean~4 (\texttt{v4.36.0}) kernel-checked formalization of exact circuit-level detector/observable distance, sector-wise stabilizer membership, and all-rounds lower-bound persistence for the multi-round $[[72, 12, 6]]$ Bivariate Bicycle ($\BB$) specialization of IBM's pinned \texttt{fa77e33} syndrome-extraction schedule under unit-cost joint two-qubit Pauli faults (all $15$ non-identity two-qubit Paulis per noisy CNOT, all $3$ Paulis per noisy idle, and basis flips on noisy preparations and measurements).
+
+To bind the fixed $R=6$ proofs directly to concrete circuit text, we implement a pure, structurally recursive \texttt{.stim} subset parser and validator inside Lean~4 that resolves every \texttt{DETECTOR} \texttt{rec[-k]} reference against the complete chronological measurement log, enforces strict positive finite decimal probability literals and pairwise-disjoint gate/noise batches, and verifies all $12$ terminal \texttt{OBSERVABLE\_INCLUDE} masks. On the pinned Z-memory ($65{,}568$ bytes, $599$ lines) and X-memory ($65{,}536$ bytes, $600$ lines) \texttt{.stim} exports, Lean~4 proves both exact lower bounds (every silent weight-$\le 5$ history vanishes on all $12$ logical observables and leaves a residual data error strictly in the observed sector's stabilizer row span, $\mathrm{InRowSpan}\;H_X$ or $\mathrm{InRowSpan}\;H_Z$) and matching weight-$6$ physical witnesses directly on the compiled \texttt{.stim} streams. We further prove full ancilla-flow schedule validity (rejecting swapped-slot crossing bugs that pass data-only checks) and formal reset-convention equivalence modulo stabilizers between two-sector reset clearing and IBM's basis-specific reset. On our straight-line circuit DSL, we certify exact $\dcirc = 6$ at $R \in \{3, 6, 12\}$, audit five valid depth-$7$ BB72 schedules across exact circuit distances $d \in \{6, 6, 5, 4, 3\}$ in both sectors, and prove an \emph{All-Rounds Persistence Theorem} establishing $\dcirc(R) \ge 6$ (and sector-wise stabilizer membership for every silent weight-$\le 5$ history) for every round count $R \in \mathbb{N}$ under the same standard schedule and two noiseless closing cycles. Across all $16$ project modules, all $2{,}045$ module-owned theorem entries (including $75$ type-checked headline theorems and $15$ negative controls) declare zero custom axioms, depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} (zero \texttt{sorry}, zero \texttt{native\_decide}), and pass standalone \texttt{leanchecker} replay. Finally, a structural probe across IBM's $\mathrm{BB}_{90}$, $\mathrm{BB}_{108}$, and gross ($[[144,12,12]]$) codes replays silent weight-$8$, $8$, and $10$ circuit witnesses (matching Bravyi et al., Table~1), confirms $5$-orbit $\mathbb{Z}_\ell \times \mathbb{Z}_m$ torus symmetry and zero weight-$\le 4$ coarse conflicts across all tested family members, and quantifies the analytical half-table growth ($116\times$ to $42{,}721\times$) at those replayed upper bounds.
+\end{abstract}
+
+\section{Plain-English Summary}
+\label{sec:plain}
+
+A quantum error-correcting code's \emph{static distance} $d$ counts how many data-qubit errors are needed to corrupt a logical qubit invisibly. In hardware, however, measuring the checks requires a noisy multi-round circuit of CNOT gates, resets, idles, and readouts. A single mid-cycle two-qubit fault on an ancilla CNOT can propagate onto multiple data qubits---a \emph{hook error}---so a valid schedule for a distance-$6$ code can drop to \emph{circuit-level distance} $\dcirc = 3, 4,$ or $5$.
+
+In this work, we use the Lean~4 theorem prover's kernel (no external solvers, no compiler shortcuts, no custom axioms) to prove three results for the $[[72, 12, 6]]$ Bivariate Bicycle code:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Verified \texttt{.stim} certification at $R=6$:} Directly from our pinned $6$-round Z-memory and X-memory \texttt{.stim} text files, Lean~4 parses every gate, noise channel, chronological measurement reference, detector, and logical observable and proves that no combination of $\le 5$ physical faults can silently flip any logical observable; every silent $\le 5$-fault residual error lies strictly in that memory basis's stabilizer span ($\mathrm{rowSpan}(H_X)$ for Z-memory X-errors; $\mathrm{rowSpan}(H_Z)$ for X-memory Z-errors). Matching weight-$6$ fault witnesses on the compiled \texttt{.stim} streams establish exact $\dcirc = 6$ in both bases.
+  \item \textbf{All-rounds lower-bound persistence ($\forall R \in \mathbb{N}$):} On the straight-line circuit DSL with the same standard schedule each round and two noiseless closing cycles, a machine-checked $2$-cycle locality stencil and time-shift reduction into $R=6$ prove that no $\le 5$-fault history can silently corrupt a logical qubit for \emph{any} number of noisy rounds $R \in \mathbb{N}$, accompanied by exact weight-$6$ upper witnesses at $R \in \{3, 6, 12\}$.
+  \item \textbf{Verified schedule auditing:} Across five valid depth-$7$ BB72 schedules (all proved to satisfy full ancilla-to-data CNOT flow), our verifier certifies exact lower \emph{and} upper bounds $\dcirc \in \{6, 6, 5, 4, 3\}$ in both sectors while rejecting invalid swapped-slot crossing bugs and mutated \texttt{.stim} inputs.
+\end{enumerate}
+
+\section{Introduction, Provenance, and Trust Model}
+\label{sec:intro}
+
+Bivariate Bicycle (BB) codes~\cite{bravyi2024high} combine high encoding rates with depth-$7$ interleaved syndrome extraction, making the $[[72, 12, 6]]$ ($\BB$) and $[[144, 12, 12]]$ (gross) codes prominent near-term qLDPC targets. Certifying the \emph{exact} circuit-level distance of a noisy syndrome-extraction schedule is substantially harder than checking static code distance: at $R=6$ noisy rounds plus $2$ noiseless closing cycles, the $\BB$ memory circuit acts on $144$ physical qubits ($72$ data, $36$ Z-ancillas, $36$ X-ancillas) across $5{,}760$ DSL operations ($4{,}320$ noisy locations; $5{,}472$ operations after stripping $288$ noiseless tail idles), $288$ sparsified detectors per memory basis, $12$ logical observables, $9{,}072$ projected single-location fault alternatives per sector ($42{,}336$ unprojected non-identity physical Pauli alternatives across the six noisy cycles).
+
+\paragraph{IBM Provenance.}
+Our pinned \texttt{.stim} files under \texttt{manifests/} are repository-generated Stim exports of the BB72 specialization of IBM's pinned \texttt{fa77e33} schedule (\texttt{sbravyi/\allowbreak BivariateBicycleCodes} at commit \texttt{fa77e33}, \texttt{decoder\_setup.py}). IBM's original script defaults to the gross code ($[[144,12,12]]$), $12$ rounds, and $p = 0.003$; our pinned exports specialize to BB72, $6$ noisy rounds plus $2$ noiseless tail cycles, $p = 0.001$, a fixed local wire numbering ($0..71$ data, $72..107$ Z-ancillas, $108..143$ X-ancillas), and an explicit symplectic logical basis. External validation (\texttt{scripts/\allowbreak day1\_day2\_audit.py}) checks fault-support agreement against IBM's \texttt{decoder\_setup.py} (substituting the same logical basis and skipping \texttt{css\_code.test()}), and an independent per-location check confirms exact agreement across all $27{,}216$ per-location, per-sector fault alternatives ($9{,}072$ per pinned file) between Lean's forward semantics and physical fault injection in Stim~1.16.0. Python and Stim are completely outside the Lean~4 distance derivation and serve strictly as external provenance evidence and untrusted certificate generators.
+
+\subsection{Exact Statement of the Trusted Computing Base (TCB)}
+\label{sec:tcb}
+
+Our trusted computing base consists strictly of:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{The Lean~4.36.0 kernel (and standalone \texttt{leanchecker} replay):} Every theorem across all $16$ project modules ($2{,}045$ module-owned theorem entries) is checked by Lean~4's kernel and replayed by \texttt{lake env leanchecker BB72CircuitDistance} (which invokes Lean's kernel in a separate process; it is not an independent second kernel implementation). Fail-closed auditing (\texttt{scripts/audit\_axioms.lean}) verifies zero project axiom declarations, transitive axioms strictly $\subseteq$ \texttt{[propext, Classical.choice, Quot.sound]} (zero \texttt{sorry}, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool} / \texttt{Lean.trustCompiler}), and exact expected proposition types for all $75$ headline theorems.
+  \item \textbf{Gottesman--Knill stabilizer Pauli-frame semantics:} Forward execution (\texttt{execFwd} / \texttt{execFwdIBM}) models discrete Pauli faults relative to an ideal initial stabilizer frame and ideal destructive terminal data readout, charging unit cost per physical location (all $15$ non-identity two-qubit Paulis after each noisy CNOT, all $3$ Paulis on each noisy idle, and basis flips on noisy resets/measurements). Coherent errors, leakage, decoder success rates, and logical error rates are outside this circuit-distance specification.
+  \item \textbf{Verified \texttt{.stim} subset parser and evaluated byte binding:} \texttt{StimParser.lean} parses verbatim UTF-8 line lists embedded in \texttt{PinnedStim.lean} inside Lean's kernel and proves compilation equality to \texttt{stripNoiselessIdle (ibmBB72Circuit ...)} for the three pinned $R=6$ files. \texttt{scripts/audit\_axioms.lean} evaluates those Lean constants directly and compares their UTF-8 bytes unconditionally against \texttt{manifests/*.stim}, while \texttt{scripts/ci\_audit.sh} independently verifies the manifest SHA-256 digests without \texttt{assert}.
+  \item \textbf{Static code specification:} The parity-check matrices $(H_X, H_Z)$ and logical operators $(L_X, L_Z)$ in \texttt{BB72Code.lean}, whose CSS orthogonality, symplectic pairing, and full rank-plus-kernel stabilizer reconstruction (\texttt{InRowSpan}) are proved inside Lean~4.
+\end{enumerate}
+\noindent\textbf{Explicitly excluded from the TCB:} Python, NumPy, SciPy, Stim, our certificate generators, and any external solver play zero role in kernel acceptance.
+
+\section{Formal Circuit Model, Verified \texttt{.stim} Bridge, and Reset Equivalence}
+\label{sec:semantics}
+
+\subsection{Circuit DSL, Joint-Pauli Faults, and Backward Adjoint}
+A straight-line CSS circuit is a list of operations \texttt{Op} over $144$ wires: \texttt{cnot ctrl tgt noisy}, \texttt{prepX j noisy}, \texttt{prepZ j noisy}, \texttt{measX j bit noisy}, \texttt{measZ j bit noisy}, and \texttt{idle q noisy}. A physical fault history \texttt{hist : List PhysFault} assigns each operation \texttt{none}, \texttt{single p} ($p \in \{I,X,Y,Z\}$), or \texttt{pair p1 p2} at unit cost $\texttt{physWeight} = 1$. Because CSS sectors decouple under Pauli-frame propagation, a $Y$ component projects to bit~$1$ in both \texttt{Sector.X} (Z-memory, detecting X-errors) and \texttt{Sector.Z} (X-memory, detecting Z-errors), while charging unit cost per faulty physical location. Ill-shaped or surplus history entries consume weight with zero effect, which is conservative for lower bounds; all $15$ exported physical witnesses use legal sites and fault types.
+
+Forward execution \texttt{execFwd sec ops ms st rec} outputs a final $144$-bit Pauli frame and an $n_{\mathrm{det}}$-bit raw measurement record ($n_{\mathrm{det}} = 36(R+2)$). Sparsified detectors are computed by \texttt{sparsifyDetR nDet raw} ($d_{0,j} = r_{0,j}$, $d_{c+1,j} = r_{c+1,j} \oplus r_{c,j}$), with \texttt{sparsifyDetR\_eq\_zero\_iff} proving $\texttt{sparsifyDetR}\;n_{\mathrm{det}}\;r = 0 \iff r = 0$ for all $r < 2^{n_{\mathrm{det}}}$. By GF(2) linearity (\texttt{execFwd\_xor}), \texttt{fwd\_eq\_bwd\_history} equates forward execution of any fault history with a single backward sensitivity pass (\texttt{bwdSens}).
+
+\subsection{Accepted \texttt{.stim} Subset, Chronological Detector Binding, and Bridge Theorems}
+In \texttt{StimParser.lean}, \texttt{parseStimLines} parses verbatim UTF-8 lines (\texttt{String.\allowbreak toByteArray.\allowbreak data.\allowbreak toList}) in a single structurally recursive pass inside Lean's kernel, enforcing a strict accepted subset of Stim syntax:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Line and lexical hygiene:} rejects embedded LF (\texttt{\textbackslash n}) characters inside line strings, requires whitespace separation before qubit/record targets and between consecutive \texttt{rec[-k]} operands, and validates optional \texttt{DETECTOR(...)} arguments as nonempty comma-separated non-negative decimal integers.
+  \item \textbf{Strict positive probability literals:} accepts only finite decimals of the form \texttt{0.<d\_1>...<d\_k>} with $1 \le k \le 9$ and at least one nonzero digit (rejecting \texttt{0}, \texttt{0.0}, \texttt{0e1}, \texttt{1e-9999}, \texttt{-0.1}, \texttt{2}, and malformed decimals like \texttt{1..2}), ensuring strictly positive fault support in Stim.
+  \item \textbf{Pairwise-disjoint gate/noise batches:} enforces \texttt{allDistinctQubits} across every qubit list (including all pairs in a \texttt{CX} and matching \texttt{DEPOLARIZE2} instruction), so Stim's simultaneous-gate-then-noise batch execution is mathematically identical to sequential per-CNOT lowering.
+  \item \textbf{Chronological measurement-log detector binding:} \texttt{compileStimBody} maintains the complete chronological log \texttt{measLogRev} of every $36$-ancilla \texttt{M}/\texttt{MX} measurement block executed so far and resolves every \texttt{DETECTOR} \texttt{rec[-k]} operand via \texttt{resolveRecLog}, checking exact measurement basis, cycle index, and check index against \texttt{sparsifyDetR}. (Relocating a Z-detector block past an intervening \texttt{MX} readout---a deterministic distance-$1$ Stim mutation---is immediately rejected.)
+  \item \textbf{Header, ticks, and terminal observables:} requires exact initial data/ancilla resets (\texttt{R}/\texttt{RX}) and header \texttt{TICK}, parses body \texttt{TICK} markers as timing-annotation separators (which have no Pauli-frame effect in Stim), and validates the ordered $72$-qubit terminal data readout plus all $12$ \texttt{OBSERVABLE\_INCLUDE} masks ($0..11$) in order with no duplicates or trailing instructions.
+\end{itemize}
+
+Kernel-checked equality proofs \texttt{pinnedStimR6Z\_compiles} ($65{,}568$ bytes, $599$ lines), \texttt{pinnedStimR6X\_compiles} ($65{,}536$ bytes, $600$ lines), and \texttt{pinnedStimCompD3Z\_compiles} ($65{,}568$ bytes, $599$ lines) bind the parsed streams directly to \texttt{stripNoiselessIdle} (\texttt{ibmBB72Circuit ...}), and \texttt{liftHistFromStripped} proves that stripping noiseless \texttt{idle} ops preserves physical fault weight and forward execution identically. Composing the universal noiseless closing-cycle lemma (\texttt{tail\_cycle\_silent\_zero\_syndrome}) with \texttt{ker\_hz\_ker\_lz\_in\_hxRowSpan} / \texttt{ker\_hx\_ker\_lx\_in\_hzRowSpan} and checking both weight-$6$ witnesses directly on the compiled \texttt{.stim} streams yields:
+
+\begin{theorem}[Verified \texttt{.stim} Exact Distance and Sector-Wise Stabilizer Membership, $R=6$]
+\label{thm:stim}
+From \texttt{pinnedStimR6ZLines} and \texttt{pinnedStimR6XLines}, \texttt{parseAndCompileStimLines} succeeds inside Lean's kernel producing op streams $\mathrm{ops}_Z$ and $\mathrm{ops}_X$ such that:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item For every physical fault history $\mathrm{hist}$ with $\mathrm{physWeight}(\mathrm{hist}) \le 5$, setting $m_{72} = 2^{72}-1$:
+  \begin{align*}
+    \text{on }\mathrm{ops}_Z:\; \mathrm{sparsifyDet}(\mathrm{rec}_X) = 0 &\implies \mathrm{lzLogical}(\mathrm{st}_X) = 0 \;\land\; (\mathrm{st}_X \mathbin{\&} m_{72}) \in \mathrm{rowSpan}(H_X), \\
+    \text{on }\mathrm{ops}_X:\; \mathrm{sparsifyDet}(\mathrm{rec}_Z) = 0 &\implies \mathrm{lxLogical}(\mathrm{st}_Z) = 0 \;\land\; (\mathrm{st}_Z \mathbin{\&} m_{72}) \in \mathrm{rowSpan}(H_Z).
+  \end{align*}
+  \item Explicit weight-$6$ histories \texttt{witnessX6} on $\mathrm{ops}_Z$ and \texttt{witnessZ6} on $\mathrm{ops}_X$ are silent on all $288$ detectors and flip a logical observable (\texttt{bb72\_stim\_Z\_memory\_witness\_weight\_6} and \texttt{bb72\_stim\_X\_memory\_witness\_weight\_6}).
+\end{enumerate}
+\end{theorem}
+\noindent\emph{Scope note:} Z-memory silence constrains the final X-error component to $\mathrm{rowSpan}(H_X)$, and X-memory silence constrains the final Z-error component to $\mathrm{rowSpan}(H_Z)$; a joint Pauli is a stabilizer up to phase when both sector conditions hold.
+
+\subsection{Full Ancilla-Flow Schedule Validity and Reset-Convention Equivalence}
+Testing only data-qubit readout is insufficient: swapping X-check slots $1$ and $5$ of IBM's standard schedule (\texttt{astraSwappedSlotSchedule}: $s_X = [\text{idle}, 0, 4, 3, 5, 1, 2]$) preserves data-only readout while violating the X/Z crossing order and leaking X-ancilla $0$ onto Z-checks $\{4, 7, 13, 21, 24, 30\}$. In \texttt{ScheduleValidity.lean}, \texttt{Schedule.isValidCnotFlow} verifies slot bijectivity (within the fixed-idle-slot class $s_X[0]=\text{idle}$, $s_Z[6]=\text{idle}$, which contains $25{,}920$ collision-free pairs and $936$ crossing-valid schedules, a strict subset of \texttt{tropidist}'s broader $8{,}496$-schedule class), L/R block disjointness, all $36$ X-ancilla and $36$ Z-ancilla basis images (zero cross-ancilla leakage), and all $72$ data basis images. All five benchmark schedules pass \texttt{isValidCnotFlow = true}, while \texttt{neg\_control\_astra\_swapped\_slot\_rejected} proves \texttt{astraSwappedSlotSchedule.isValidCnotFlow = false}.
+
+IBM's \texttt{decoder\_setup.py} uses basis-specific ancilla clearing (retaining X-errors across \texttt{prepX} since $X|+\rangle = |+\rangle$), whereas \texttt{stepOp} clears both ancilla types on reset. Formalizing IBM's convention as \texttt{execFwdIBM}, we prove:
+
+\begin{theorem}[Reset-Convention Equivalence Modulo Stabilizers (\texttt{ibm\_reset\_equiv\_mod\_stabilizers})]
+\label{thm:reset}
+For every $R \in \mathbb{N}$, every schedule satisfying \texttt{isValidCnotFlow = true}, both sectors, and every physical fault history $\mathrm{hist}$, \texttt{execFwdIBM} and \texttt{execFwd} produce identical raw measurement records ($\mathrm{rec}_{\mathrm{IBM}} = \mathrm{rec}_{\mathrm{Lean}}$), identical logical-observable parities, and final $72$-bit data errors whose XOR lies in $\mathrm{rowSpan}(H_X)$ (Sector~X) or $\mathrm{rowSpan}(H_Z)$ (Sector~Z).
+\end{theorem}
+
+\section{Certificate Architecture and All-Rounds Persistence}
+\label{sec:arch}
+
+\subsection{Coarse Keys, Torus Symmetry, and GF(2) Dual-Parity Separators}
+For an $R$-round $\BB$ circuit, each single-fault signature splits into a $48$-bit \emph{coarse key} $c = (\mathrm{obs}_{12} \ll 36) \oplus \mathrm{syn}_{36}$ (logical observable and final-cycle check syndrome) and a $36(R+1)$-bit \emph{temporal part} $t$. At $R=6$ on IBM's standard schedule, the $2{,}268$ (X-sector) and $2{,}232$ (Z-sector) distinct nonzero signatures partition into $2{,}016$ entries across $K = 180$ nonzero coarse keys (forming exactly $5$ orbits of size $36$ under $\mathbb{Z}_6 \times \mathbb{Z}_6$ torus translations) plus $252$ (X-sector) and $216$ (Z-sector) nonzero purely temporal signatures with coarse key $0$ (handled explicitly in \texttt{SearchCore.lean}).
+
+Completeness for weight $\le 5$ is discharged by four kernel-checked gates in \texttt{SearchCore.lean}:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Single-pass backward catalogue binding (\texttt{bwdCheckCatalogueR}):} Every noisy fault alternative has its coarse key in a $4096$-bucket \texttt{KeyTrie} and its temporal part in \texttt{buckets.get i} (or coarse key $0$).
+  \item \textbf{Weight $\le 4$ exclusion (\texttt{checkPairTrie}):} All $\binom{180}{2} = 16{,}110$ unordered pairs of coarse keys are hashed by syndrome into \texttt{pairTrie} ($15{,}211$ entries including $0$), proving that no subset of $\le 4$ coarse keys sums to zero syndrome with nonzero logical parity.
+  \item \textbf{Algebraic torus symmetry (\texttt{BucketSym}):} Using explicit invertible $12 \times 12$ GF(2) logical-action matrices $(M, M^{-1})$, rectangular $12 \times 36$ syndrome-mixing matrices $N$, and $O(1)$ bit-shift maps on syndromes and temporal records, any bad weight-$5$ combination translates so its minimum key index lies in $\{0, 36, 72, 108, 144\}$, cutting the increasing-quintuple candidate count from $1{,}488{,}847{,}536$ to $64{,}243{,}166$ ($\approx 23.18\times$).
+  \item \textbf{Dual-parity separator guards (\texttt{checkOrbitRep} / \texttt{checkOrbitRep512}):} Across the $5$ orbit representatives, \texttt{pairTrie} finds every hitting coarse $5$-tuple $(r, b, c, d, e)$. At the three certified round counts $R \in \{3, 6, 12\}$ on IBM's standard schedule, only $1$ (X-sector) and $9$ (Z-sector) orbit-representative $5$-tuples hit; for each, a single dual vector $u \in \GF^{36(R+1)}$ satisfies $\langle u, t \rangle \equiv c_m \pmod{2}$ constantly over each bucket $m \in \{1..5\}$ with $\bigoplus_{m=1}^5 c_m = 1$, excluding all temporal cancellations via \texttt{guards256} / \texttt{guards512}.
+\end{enumerate}
+
+For hook-error schedules with $\dcirc \in \{3, 4, 5\}$, the same \texttt{SearchCore.lean} engine proves exact lower bounds without an orbit scan: \texttt{sector\_distance\_ge\_5\_R} uses \texttt{checkPairTrie}, \texttt{sector\_distance\_ge\_4\_R} uses a $181$-entry singleton syndrome trie including zero (\texttt{checkNoBadLe3}), and \texttt{sector\_distance\_ge\_3\_R} checks pairs directly (\texttt{checkNoBadLe2}).
+
+\subsection{All-Rounds Persistence Theorem ($\forall R \in \mathbb{N}$)}
+\label{sec:allrounds}
+
+While Theorem~\ref{thm:stim} applies to the fixed $R=6$ \texttt{.stim} text, \texttt{AllRoundsPersistence.lean} proves on our straight-line circuit DSL that the lower bound persists for \emph{every} round count $R \in \mathbb{N}$ (using the same standard schedule each round, ideal initialization, and two noiseless closing cycles):
+
+\begin{theorem}[All-Rounds Persistence]
+\label{thm:allrounds}
+(\texttt{bb72\_all\_rounds\_silent\_is\_stabilizer} and \texttt{bb72\_all\_rounds\_ibm\_reset\_silent\_is\_stabilizer}.)
+For every $R \in \mathbb{N}$ and every physical fault history $\mathrm{hist}$ with $\mathrm{physWeight}(\mathrm{hist}) \le 5$ on the circuit $\mathrm{ibmBB72CircuitR}\;R\;\mathrm{ibmStandardSchedule}$ (under either \texttt{execFwd} or \texttt{execFwdIBM}), every silent fault history ($\mathrm{sparsifyDetR}(36(R+2),\,\mathrm{rec}) = 0$) vanishes on all $12$ logical observables and leaves a final $72$-bit data error in $\mathrm{rowSpan}(H_X)$ (Sector~X) or $\mathrm{rowSpan}(H_Z)$ (Sector~Z).
+\end{theorem}
+\noindent\emph{Boundary note:} At $R=0$, both closing cycles are noiseless and there are zero effective fault locations, so the lower-bound predicate holds vacuously. Exact matching weight-$6$ upper witnesses are formally proved in Lean at $R \in \{3, 6, 12\}$.
+
+\begin{proof}[Proof structure (machine-checked in Lean~4)]
+A single $R=1$ backward pass (\texttt{checkOneCycleStencil}) verifies that every fault in cycle $c < R$ has $2$-cycle sparsified detector locality ($d_0 = 0 \lor d_2 = 0$ across cycles $(c, c+1, c+2)$) and asymptotic coarse key in the $180$-key table (or $0$). By exact cycle-translation invariance (\texttt{singleFault\_allRounds\_eval}), any silent weight-$\le 5$ history decomposes into $w \le 5$ local faults with starts $s_1 \le \dots \le s_w$ ($c_i \le s_i \le c_i + 1$) supported in $[s_i, s_i+2)$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item If $w \le 4$, folding detectors across all cycles gives $\bigoplus r_{2,i} = 0$, and \texttt{checkPairTrie\_no\_bad\_le4} forces zero logical parity.
+  \item If $w = 5$ with a gap $s_{m+1} \ge s_m + 2$, the supports split into two disjoint silent time clusters of sizes $m, 5-m \le 4$, and \texttt{checkPairTrie\_no\_bad\_le4} applies to each.
+  \item Otherwise $s_5 - s_1 \le 4$; setting $c_{\min} = \min_i c_i$ gives $0 \le c_i - c_{\min} \le 5$, so translating all $5$ faults by $-c_{\min}$ embeds them into cycles $\{0..5\}$ of the certified $R=6$ circuit, contradicting \texttt{bb72\_X/Z\_sector\_distance\_ge\_6}.
+\end{itemize}
+Finally, \texttt{tail\_cycle\_silent\_zero\_syndrome} and \texttt{ker\_hz\_ker\_lz\_in\_hxRowSpan} (resp.\ \texttt{ker\_hx\_ker\_lx\_in\_hzRowSpan}) establish sector-wise stabilizer membership, and Theorem~\ref{thm:reset} transfers the theorem to \texttt{execFwdIBM}.
+\end{proof}
+
+\section{Empirical Results and Scaling Analysis}
+\label{sec:results}
+
+All measurements were conducted on a single Apple M5 Ultra workstation (local CPU, \$0 cloud spend) using Lean \texttt{v4.36.0} (\texttt{arm64-apple-darwin24.6.0}), Lake \texttt{5.0.0}, Python \texttt{3.13.15}, and Stim \texttt{1.16.0}.
+
+\subsection{Multi-Round Scaling ($R \in \{3, 6, 12\}$) and Untrusted vs.\ Trusted Timing}
+Table~\ref{tab:rounds} reports exact verification costs across $R \in \{3, 6, 12\}$ and $\forall R \in \mathbb{N}$ on IBM's standard BB72 schedule. To ensure apples-to-apples timing scopes, \emph{Py Search} reports the identical signature-collection, orbit-ordering, \texttt{pairTrie}, and separator-search stage across $R \in \{3, 6, 12\}$ (\texttt{manifests/larger\_bb\_scaling\_probe\_single\_sector.json}); whole-file Lean emission takes $0.34\,\mathrm{s}$ for \texttt{CertR3}, $0.74\,\mathrm{s}$ for \texttt{SectorXCert}+\texttt{SectorZCert} (\texttt{manifests/r6\_cert\_stats.json}), and $5.53\,\mathrm{s}$ for \texttt{CertR12} (\texttt{manifests/phase2\_cert\_stats.json}, $11.57\,\mathrm{s}$ total across all four Phase-2 generated modules). \emph{Lean Module Wall} reports incremental single-module elaboration and kernel checking with prerequisites already built (\texttt{manifests/phase2\_cold\_build\_timings.json}).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Multi-round scaling on IBM's BB72 standard schedule ($\dcirc=6$ proved in both sectors at $R \in \{3,6,12\}$; $\dcirc(R)\ge 6$ proved for $\forall R \in \mathbb{N}$ on the DSL). \emph{Py Search} measures the identical Python search+separator stage across all rounds; \emph{Stim Heur UB} measures Stim's unverified heuristic upper-bound search; \emph{Lean Module Wall} measures incremental single-module elaboration and kernel checking with prerequisites built.}
+\label{tab:rounds}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Rounds $R$ & Detectors & Distinct Sigs (X/Z) & Max Bucket & Py Search (X/Z) & Stim Heur UB (X/Z) & Lean Module Wall & Lean RSS / \texttt{.olean} \\
+\midrule
+$R = 3$ (X+Z) & 180 & 1,188 / 1,152 & 10 & 0.10s / 0.09s & 0.19s / 0.19s & 121.4s & 4.21 GiB / 4.25 MiB \\
+$R = 6$ (X) & 288 & 2,268 & 19 & 0.34s & 0.46s & 134.7s & 5.61 GiB / 89.46 MiB \\
+$R = 6$ (Z) & 288 & 2,232 & 19 & 0.31s & 0.53s & 132.9s & 5.62 GiB / 89.66 MiB \\
+$R = 12$ (X+Z) & 504 & 4,428 / 4,392 & 37 & 1.45s / 1.32s & 1.19s / 1.09s & 724.5s & 8.53 GiB / 14.45 MiB \\
+$\forall R \in \mathbb{N}$ (X+Z) & $36(R+2)$ & $\infty$ family & --- & 0s (proof) & N/A & 56.1s & 3.73 GiB / 8.64 MiB \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Five-Schedule Compiler/Auditor Comparison Suite}
+All five schedules in Table~\ref{tab:schedules} pass \texttt{Schedule.isValidCnotFlow = true} and implement the identical static $[[72, 12, 6]]$ code, yet hook errors reduce circuit-level distance from $6$ down to $5, 4,$ and $3$. For every schedule and both sectors, Lean~4 certifies matching kernel-checked lower bounds and explicit minimal-weight physical witnesses on the circuit DSL.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Kernel-checked exact circuit-level distance across five valid depth-$7$ BB72 schedules ($R=6$, both sectors) plus one invalid swapped-slot negative control. Every valid schedule passes \texttt{isValidCnotFlow = true}.}
+\label{tab:schedules}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllccc@{}}
+\toprule
+Schedule & $s_X[1..6]$ & $s_Z[0..5]$ & \texttt{isValidCnotFlow} & Proved $\dcirc^X$ & Proved $\dcirc^Z$ & Proof Method \\
+\midrule
+\texttt{ibmStandardSchedule} & $[1,4,3,5,0,2]$ & $[3,5,0,1,2,4]$ & \texttt{true} & $= 6$ & $= 6$ & \texttt{PairTrie} + $5$ orbits + wt-$6$ wit. \\
+\texttt{altGoodD6Schedule} & $[0,3,4,5,1,2]$ & $[4,5,0,1,2,3]$ & \texttt{true} & $= 6$ & $= 6$ & \texttt{PairTrie} + $5$ orbits + wt-$6$ wit. \\
+\texttt{hookD5Schedule} & $[0,3,1,5,2,4]$ & $[1,5,2,4,0,3]$ & \texttt{true} & $= 5$ & $= 5$ & \texttt{PairTrie} + wt-$5$ hook wit. \\
+\texttt{hookD4Schedule} & $[0,5,1,3,2,4]$ & $[1,5,0,4,2,3]$ & \texttt{true} & $= 4$ & $= 4$ & \texttt{checkNoBadLe3} + wt-$4$ hook wit. \\
+\texttt{comparisonD3Schedule} & $[0,3,1,4,2,5]$ & $[2,5,1,4,0,3]$ & \texttt{true} & $= 3$ & $= 3$ & \texttt{checkNoBadLe2} + wt-$3$ hook wit. \\
+\midrule
+\texttt{astraSwappedSlotSchedule} & $[0,4,3,5,1,2]$ & $[3,5,0,1,2,4]$ & \texttt{false} (rejected) & --- & --- & Negative control (X/Z crossing bug) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Negative Controls, Clean Rebuild, and Complete Audit}
+We include $15$ kernel-checked negative controls (\texttt{= false} or \texttt{= none}): (1) nine \texttt{.stim}-level controls (mutating a \texttt{CX} qubit, mutating a \texttt{DETECTOR} \texttt{rec[-k]} offset, zeroing a \texttt{DEPOLARIZE2} probability to \texttt{0}, replacing \texttt{0.001} with \texttt{0e1}, dropping an \texttt{OBSERVABLE\_INCLUDE} target, relocating lines $115..150$ of the Z-detector block past \texttt{MX} line $157$, embedding a newline in a comment line, overlapping qubits in \texttt{CX 0 1 1 2}, and passing \texttt{DETECTOR(rubbish)}); (2) \texttt{astraSwappedSlotSchedule} rejected by \texttt{isValidCnotFlow}; and (3) five certificate/separator controls (dropping a temporal variant from bucket~$0$, zeroing a dual separator in \texttt{guards256}, checking the standard certificate against \texttt{comparisonD3Schedule}, dropping one Z-check readout operation, and corrupting the live X-sector dual separator for $(0, 67, 87, 96, 107)$ inside \texttt{SectorX.sepTrie}).
+
+Summed sequential per-module build measurements across all $16$ Lean modules total $37\text{m }58\text{s}$ ($2{,}277.9\,\mathrm{s}$ wall, $2{,}262.9\,\mathrm{s}$ user CPU, $6.50\text{ MiB}$ UTF-8 source, $540.14\text{ MiB}$ total \texttt{.olean}s, peak single-module RSS $10.06\text{ GiB}$ in \texttt{StimParser}; core $R=6$ sectors peak at $5.62\text{ GiB}$ and \texttt{AllRoundsPersistence} at $3.73\text{ GiB}$). On the final revision, a fresh parallel \texttt{rm -rf .lake/build \&\& lake build} completes in $18\text{m }41\text{s}$ wall time ($1{,}121.4\,\mathrm{s}$ real, $2{,}525.5\,\mathrm{s}$ user CPU, $10.03\text{ GiB}$ peak RSS), followed immediately by \texttt{scripts/ci\_audit.sh}: recursive hygiene scan ($0$ forbidden tokens/axioms), manifest SHA-256 check, Lean-evaluated byte-for-byte comparison against all three \texttt{manifests/*.stim} files, complete module-owned axiom audit across all $16$ modules ($2{,}045$ theorem entries, $0$ project axioms, $75/75$ type-checked headline theorems strictly $\subseteq$ \texttt{[propext, Classical.choice, Quot.sound]}), and standalone \texttt{lake env leanchecker BB72CircuitDistance} exiting with code~$0$.
+
+\subsection{Structural Probe and Replayable Upper Witnesses on Larger IBM BB Codes}
+\label{sec:scaling}
+
+To study how our coarse-key and symmetry structure behaves on larger members of IBM's BB family without confusing static distance with circuit-level distance, we ran \texttt{scripts/probe\_bb\_single\_sector.py} across $\BB$, $\mathrm{BB}_{90}$, $\mathrm{BB}_{108}$, and the gross code ($[[144,12,12]]$) at $R=6$ and canonical $R = d_{\mathrm{stat}}$ (\texttt{manifests/larger\_bb\_scaling\_probe\_single\_sector.json}). Three concrete findings emerge:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Circuit upper bounds strictly below static distance:} Replaying physical X-faults directly on \texttt{build\_ibm\_single\_sector\_stim} (via \texttt{X\_ERROR(1.0)} at distinct \texttt{DEPOLARIZE2} pairs) produces silent nonzero-logical witnesses of weights $8$, $8$, and $10$ for $\mathrm{BB}_{90}$, $\mathrm{BB}_{108}$, and gross at both $R=6$ and canonical $R \in \{10, 10, 12\}$ (Table~\ref{tab:larger}), matching the smaller circuit-level upper bounds already reported in Bravyi et al.~\cite{bravyi2024high}, Table~1 (static distances are $10, 10, 12$). No Lean lower bound is claimed for these three larger codes.
+  \item \textbf{Verified $5$-orbit torus action and low-weight consistency across all four tested codes:} Explicitly enumerating the $\mathbb{Z}_\ell \times \mathbb{Z}_m$ torus translation action on the coarse keys (rather than dividing $K/N$) confirms that all four tested codes decompose into exactly $5$ full orbits of sizes $36, 45, 54,$ and $72$ respectively, with maximum bucket size $3R+1$ and zero weight-$\le 4$ coarse conflicts across a complete empty/singleton/pair check over all $14$ sampled $(\text{code}, R, \text{basis})$ cases.
+  \item \textbf{Analytical half-table growth at the replayed upper bounds:} Using the replayed upper bounds $d_{\mathrm{ub}} \in \{6, 8, 8, 10\}$ as candidate exact-distance targets, the materialized half-table strategy requires indexing $\binom{K}{\lfloor (d_{\mathrm{ub}}-1)/2 \rfloor}$ combinations: $16{,}110$ on $\BB$ ($h=2$), $1{,}873{,}200$ on $\mathrm{BB}_{90}$ ($h=3$, $116\times$), $3{,}244{,}140$ on $\mathrm{BB}_{108}$ ($h=3$, $201\times$), and $688{,}235{,}310$ on gross ($h=4$, $42{,}721\times$). These are analytical candidate counts for one strategy (we did not measure Lean elaboration time or RSS on the larger codes); scaling Lean kernel certification to $d_{\mathrm{circ}} \ge 8$ will likely require kernel-checked SAT/LRAT or cutting-plane refutation certificates rather than materialized half-weight tries.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Single-sector structural probe across four IBM BB codes ($R=6$, Z-memory), with directly replayed silent Z-memory physical witnesses (0-based Stim instruction index $\to$ distinct-pair X-fault qubits; verified at both $R=6$ and $R=d_{\mathrm{stat}}$) and analytical half-table candidate counts $\binom{K}{h}$ at $h = \lfloor(d_{\mathrm{ub}}-1)/2\rfloor$.}
+\label{tab:larger}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrll@{}}
+\toprule
+Code & $[[n,k,d_{\mathrm{stat}}]]$ & $d_{\mathrm{ub}}$ & Sigs ($R=6$) & Coarse $K$ & Torus Orbits & $\binom{K}{h}$ at $d_{\mathrm{ub}}$ & Replayed Z-mem Witness (inst $\to$ qubits) & Obs Flip \\
+\midrule
+$\mathrm{BB}_{72}$ & $[[72,12,6]]$ & $6$ & 2,268 & 180 & $5 \times 36$ & $16{,}110$ ($h=2$) & \texttt{470} $\to$ 0,3,6,12,27,30 (idle) & \texttt{0xc05} \\
+$\mathrm{BB}_{90}$ & $[[90,8,10]]$ & $8$ & 2,835 & 225 & $5 \times 45$ & $1{,}873{,}200$ ($h=3$) & \texttt{200}$\to$157,172; \texttt{202}$\to$13,28; \texttt{207}$\to$54,59,74,84 & \texttt{0x59} \\
+$\mathrm{BB}_{108}$ & $[[108,8,10]]$ & $8$ & 3,402 & 270 & $5 \times 54$ & $3{,}244{,}140$ ($h=3$) & \texttt{218}$\to$168,171,174,177; \texttt{225}$\to$79,82,98,101 & \texttt{0x6e} \\
+Gross & $[[144,12,12]]$ & $10$ & 4,536 & 360 & $5 \times 72$ & $688{,}235{,}310$ ($h=4$) & \texttt{254}$\to$275,276; \texttt{256}$\to$14; \texttt{261}$\to$80,90,95,112,136,137,138 & \texttt{0x3c0} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Related Work}
+\label{sec:related}
+
+We position our contribution accurately relative to recent formal verification and exact circuit-distance work in QEC:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{PC-QEC~\cite{pcqec2026}:} Mechanizes proof-carrying fault-tolerant circuit verification metatheory and exactness for canonical rotated surface, unrotated surface, and toric programs in Lean~4, paired with a trusted OCaml checker for symbolic family and finite benchmarks including BB $[[18,4,4]]$ and HGP $[[72,8,4]]$, $[[98,18,4]]$. Whereas PC-QEC uses single-wire fault charging (which still propagates hooks), our artifact targets IBM's multi-round BB72 detector contract under unit-cost joint $15$-Pauli two-qubit CNOT faults, checked purely inside Lean~4's kernel without an external OCaml checker.
+  \item \textbf{Lean-QEC~\cite{leanqec2026} and QECLean~\cite{qeclean2026}:} Both advance mechanized static QEC verification in Lean~4 at large scale: \texttt{Lean-QEC} certifies static CSS code distance via verified SAT/LRAT proofs through $\mathrm{BB}_{90}$ (using \texttt{native\_decide}---thus including Lean's compiler in its TCB---for concrete orthogonality checks, with its $144$-qubit result outside the kernel), while \texttt{QECLean} develops compositional code combinators, parametric families, and an exact static distance-$24$ proof for a $360$-qubit IBM code. Both address static code-capacity distance; our work certifies noisy multi-round syndrome-extraction circuit distance, separating five valid schedules on the same static $[[72,12,6]]$ code across $\dcirc \in \{3, 4, 5, 6\}$.
+  \item \textbf{QECert~\cite{qecert2026} and DEMVal~\cite{demval2026}:} \texttt{QECert} builds formal QEC foundations, asymptotic theorems, and concrete constructions (under explicit construction hypotheses) in Lean~4, while \texttt{DEMVal} differentially tests QEC compiler stages by comparing reconstructed and emitted symptom classes and their rates within a structural probability floor and subject-specific numerical tolerance. Our artifact complements both by proving exact detector/observable circuit distance directly inside Lean~4's kernel from pinned \texttt{.stim} circuit text.
+  \item \textbf{\texttt{tropidist}~\cite{tropidist2026}:} Develops exact Python and C+OpenMP distance algorithms, constructive witnesses, computational certificates, and torus lifting, sweeping all $8{,}496$ uniform depth-$7$ one-ancilla schedules per code across four weight-$6$ BB codes (reporting a $6$-round BB72 distance distribution of $48 / 24 / 1{,}008 / 7{,}416$ at distances $3 / 4 / 5 / 6$, alongside separate public-code extraction and boundary comparisons). Prior work already established the schedule dependence and numerical distances; our contribution is Lean-kernel-checked certification, the verified \texttt{.stim} bridge, sector-wise stabilizer membership, and the all-rounds persistence theorem.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have demonstrated that Lean~4's pure kernel---with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms across all $2{,}045$ module-owned theorem entries---can parse verbatim \texttt{.stim} circuit files with chronological measurement-log detector resolution, validate ancilla-flow schedule correctness and reset-convention equivalence, audit five valid depth-$7$ BB72 schedules across exact $\dcirc \in \{3, 4, 5, 6\}$, and prove both exact $\dcirc = 6$ at $R \in \{3, 6, 12\}$ and all-rounds lower-bound persistence ($\forall R \in \mathbb{N}$, $\dcirc(R) \ge 6$ with sector-wise stabilizer membership) for IBM's pinned BB72 specialization on a single workstation. Extending kernel-checked circuit-level distance to $d_{\mathrm{circ}} \ge 8$ BB codes ($\mathrm{BB}_{90}$, $\mathrm{BB}_{108}$, gross) will naturally combine our verified \texttt{.stim} semantics and $5$-orbit torus symmetry with kernel-checked SAT/LRAT or cutting-plane refutation certificates.
+
+\begin{thebibliography}{9}
+
+\bibitem{bravyi2024high}
+S.~Bravyi, A.~W. Cross, J.~M. Gambetta, D.~Maslov, P.~Rall, and T.~J. Yoder,
+``High-threshold and low-overhead fault-tolerant quantum memory,''
+\emph{Nature} \textbf{627}, 778--782 (2024), \texttt{arXiv:2308.07915},
+code repository \texttt{sbravyi/BivariateBicycleCodes@fa77e33}.
+
+\bibitem{pcqec2026}
+J.~Z. Ye and J.~Palsberg,
+``Parametric Proof-Carrying Compilation for Quantum Error-Correction,''
+\texttt{arXiv:2611.12985v2} (2026).
+
+\bibitem{leanqec2026}
+M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao,
+``End-to-End Formalization of Quantum Error Correction,''
+\texttt{arXiv:2605.16523} (2026).
+
+\bibitem{qeclean2026}
+S.~Jain, N.~Raveendran, and A.~Albarghouthi,
+``Specifying \& Verifying Quantum Error-Correcting Codes,''
+\texttt{arXiv:2611.21236} (2026).
+
+\bibitem{qecert2026}
+K.~He, J.~Chen, E.~Xiong, Z.~Ni, L.~Zhang, and X.~Wang,
+``QECert: Formal Foundations for Quantum Error-Correction Theory in Lean,''
+\texttt{arXiv:2611.05047} (2026).
+
+\bibitem{demval2026}
+J.~Luo and Y.~Suzuki,
+``A Testing Method for Detector Error Models in Quantum Error Correction Compilers,''
+\texttt{arXiv:2611.20501} (2026).
+
+\bibitem{tropidist2026}
+B.~Cheng, N.~Guo, and F.~Pan,
+``Certifying quantum code and circuit distances at scale,''
+\texttt{arXiv:2611.08247v1} (2026).
+
+\end{thebibliography}
+
+\end{document}
