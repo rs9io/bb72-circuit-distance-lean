@@ -534,6 +534,21 @@ run_cmd do
   if requiredTheorems.eraseDups.length != requiredTheorems.length then
     throwError "FAIL-CLOSED CHECKLIST AUDIT: Duplicate entries in requiredTheorems!"
 
+  -- Pin the concrete dropped-readout mutation inside neg_control_dropped_readout (whose helper dropOpsTR is private)
+  match env.find? ``BB72CircuitDistance.neg_control_dropped_readout with
+  | some (.thmInfo ti) =>
+    let tyStr := (← liftTermElabM (Meta.ppExpr ti.type)).pretty 10000
+    let hasSub (sub : String) : Bool := (tyStr.splitOn sub).length > 1
+    let ok :=
+      hasSub "Op.measZ 0 180 true => true" &&
+      hasSub "ibmBB72Circuit" &&
+      hasSub "bwdCheckCatalogue Sector.X dropped" &&
+      hasSub "= false"
+    if !ok then
+      throwError "FAIL-CLOSED CHECKLIST AUDIT: `neg_control_dropped_readout` type does not pin exact measZ 0 180 true mutation: {tyStr}"
+  | _ =>
+    throwError "FAIL-CLOSED CHECKLIST AUDIT: `neg_control_dropped_readout` missing or not a theorem!"
+
   let mut headlineChecked : Nat := 0
   for thm in requiredTheorems do
     match env.find? thm with

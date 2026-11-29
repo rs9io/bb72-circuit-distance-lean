@@ -4,5 +4,5 @@
   "sector_x_bytes": 731594,
   "sector_z_bytes": 733848,
   "byte_identical_to_shipped": true,
-  "stdout": "Sector X: 15211 pair syndromes, 1 orbit-rep dual separators!\nWrote /Users/dale/Developer/bb72-circuit-distance-lean/BB72CircuitDistance/SectorXCert.lean (729,569 bytes)\nSector Z: 15211 pair syndromes, 9 orbit-rep dual separators!\nWrote /Users/dale/Developer/bb72-circuit-distance-lean/BB72CircuitDistance/SectorZCert.lean (731,783 bytes)"
+  "summary": "Sector X: 15211 pair syndromes, 1 orbit-rep dual separator (731,594 bytes); Sector Z: 15211 pair syndromes, 9 orbit-rep dual separators (733,848 bytes)"
 }

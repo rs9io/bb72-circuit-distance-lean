@@ -1,0 +1,32 @@
+{
+  "script": "scripts/verify_per_location_stim.py",
+  "stim_version": "1.16.0",
+  "total_alternatives_checked": 27216,
+  "total_mismatches": 0,
+  "cases": [
+    {
+      "label": "bb72_fa77e33_r6_z",
+      "stim_file": "manifests/bb72_fa77e33_r6_z.stim",
+      "sector": "Sector.X",
+      "pauli": "X",
+      "alternatives_checked": 9072,
+      "mismatches": 0
+    },
+    {
+      "label": "bb72_fa77e33_r6_x",
+      "stim_file": "manifests/bb72_fa77e33_r6_x.stim",
+      "sector": "Sector.Z",
+      "pauli": "Z",
+      "alternatives_checked": 9072,
+      "mismatches": 0
+    },
+    {
+      "label": "bb72_comparison_d3_r6_z",
+      "stim_file": "manifests/bb72_comparison_d3_r6_z.stim",
+      "sector": "Sector.X",
+      "pauli": "X",
+      "alternatives_checked": 9072,
+      "mismatches": 0
+    }
+  ]
+}
