@@ -534,7 +534,6 @@ run_cmd do
   if requiredTheorems.eraseDups.length != requiredTheorems.length then
     throwError "FAIL-CLOSED CHECKLIST AUDIT: Duplicate entries in requiredTheorems!"
 
-  -- Pin the concrete dropped-readout mutation inside neg_control_dropped_readout (whose helper dropOpsTR is private)
   match env.find? ``BB72CircuitDistance.neg_control_dropped_readout with
   | some (.thmInfo ti) =>
     let tyStr := (← liftTermElabM (Meta.ppExpr ti.type)).pretty 10000
