@@ -269,6 +269,9 @@ We position our contribution accurately relative to recent formal verification a
 
 We have demonstrated that Lean~4's pure kernel---with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms across all $2{,}045$ module-owned theorem entries---can parse verbatim \texttt{.stim} circuit files with chronological measurement-log detector resolution, validate ancilla-flow schedule correctness and reset-convention equivalence, audit five valid depth-$7$ BB72 schedules across exact $\dcirc \in \{3, 4, 5, 6\}$, and prove both exact $\dcirc = 6$ at $R \in \{3, 6, 12\}$ and all-rounds lower-bound persistence ($\forall R \in \mathbb{N}$, $\dcirc(R) \ge 6$ with sector-wise stabilizer membership) for IBM's pinned BB72 specialization on a single workstation. Extending kernel-checked circuit-level distance to $d_{\mathrm{circ}} \ge 8$ BB codes ($\mathrm{BB}_{90}$, $\mathrm{BB}_{108}$, gross) will naturally combine our verified \texttt{.stim} semantics and $5$-orbit torus symmetry with kernel-checked SAT/LRAT or cutting-plane refutation certificates.
 
+\paragraph{Code and Artifact Availability.}
+The complete Lean~4 formalization, pinned \texttt{.stim} exports, negative controls, verification scripts, and manifest files are publicly available at \url{https://github.com/rs9io/bb72-circuit-distance-lean}.
+
 \begin{thebibliography}{9}
 
 \bibitem{bravyi2024high}

@@ -1,7 +1,7 @@
 # BB72 Circuit-Level Distance & All-Rounds Persistence — Phase 2 Evidence Report
 
 **Author:** Dale Richards-Smith, RS9 Systems (`rs9.com.au`, `lab@rs9.com.au`)  
-**Issue:** Linear `RS9-1242` (Pillar 3 QEC Lean 4 — Phase 2 Flagship Paper & Verified `.stim` Artifact)  
+**Artifact:** BB72 Circuit-Level Distance — Verified `.stim` Bridge, Multi-Round & All-Rounds Lean 4 Formalization  
 **Target Circuit:** BB72 (`[[72, 12, 6]]`) specialization of IBM's pinned `fa77e33` schedule (`sbravyi/BivariateBicycleCodes@fa77e33`, `decoder_setup.py`), across `R ∈ {3, 6, 12}` and universal `∀ R : Nat` (same standard schedule each round, 2 noiseless closing cycles), plus 5 valid depth-7 BB72 schedules (`d ∈ {6, 6, 5, 4, 3}`)  
 **Toolchain:** Lean `v4.36.0` (`arm64-apple-darwin24.6.0`), Lake `5.0.0`, Python `3.13.15`, Stim `1.16.0`, NumPy `2.5.5`, SciPy `1.18.1`  
 **Hardware / Cost:** Local Apple M5 Ultra workstation, **$0** cloud/GPU spend  
