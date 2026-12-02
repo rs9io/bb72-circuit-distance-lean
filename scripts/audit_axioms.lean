@@ -72,7 +72,7 @@ private theorem _tc_alt_valid : altGoodD6Schedule.isValidCnotFlow = true := altG
 private theorem _tc_d5_valid  : hookD5Schedule.isValidCnotFlow = true := hookD5Schedule_valid_cnot_flow
 private theorem _tc_d4_valid  : hookD4Schedule.isValidCnotFlow = true := hookD4Schedule_valid_cnot_flow
 private theorem _tc_d3_valid  : comparisonD3Schedule.isValidCnotFlow = true := comparisonD3Schedule_valid_cnot_flow
-private theorem _tc_swap_rej  : astraSwappedSlotSchedule.isValidCnotFlow = false := neg_control_astra_swapped_slot_rejected
+private theorem _tc_swap_rej  : swappedSlotSchedule.isValidCnotFlow = false := neg_control_swapped_slot_rejected
 
 private theorem _tc_reset_equiv :
     ∀ (R : Nat) (sec : Sector) (sched : Schedule),
@@ -403,7 +403,7 @@ private def requiredTheorems : List Name := [
   ``BB72CircuitDistance.hookD5Schedule_valid_cnot_flow,
   ``BB72CircuitDistance.hookD4Schedule_valid_cnot_flow,
   ``BB72CircuitDistance.comparisonD3Schedule_valid_cnot_flow,
-  ``BB72CircuitDistance.neg_control_astra_swapped_slot_rejected,
+  ``BB72CircuitDistance.neg_control_swapped_slot_rejected,
   ``BB72CircuitDistance.ibm_reset_equiv_mod_stabilizers,
   -- 3. Ideal 1-Cycle Stabilizer-Flow Theorems
   ``BB72CircuitDistance.ibmStandard_noiseless_measures_HZ,

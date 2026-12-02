@@ -63,11 +63,11 @@ def Schedule.isValidCnotFlow (sched : Schedule) : Bool :=
     (execFwd Sector.Z cnots [] (1 <<< q) 0).1 == ((1 <<< q) ^^^ (hxSyndrome (1 <<< q) <<< 108))
   slotsOk && xAncFlow && zAncFlow && dataFlowX && dataFlowZ
 
-/-- Astra referee regression schedule: swaps X-check slots 1 and 5 of `ibmStandardSchedule`
+/-- Swapped-slot regression schedule: swaps X-check slots 1 and 5 of `ibmStandardSchedule`
     (`sX = [none, 0, 4, 3, 5, 1, 2]`, `sZ = [3, 5, 0, 1, 2, 4, none]`).
     This schedule STILL passes naive data-only noiseless readout tests, yet breaks
     X/Z crossing order and leaks X-ancilla errors onto Z-ancillas! -/
-def astraSwappedSlotSchedule : Schedule where
+def swappedSlotSchedule : Schedule where
   sX | 0 => none | 1 => some 0 | 2 => some 4 | 3 => some 3
      | 4 => some 5 | 5 => some 1 | 6 => some 2
   sZ | 0 => some 3 | 1 => some 5 | 2 => some 0 | 3 => some 1
@@ -88,10 +88,10 @@ theorem hookD4Schedule_valid_cnot_flow : hookD4Schedule.isValidCnotFlow = true :
 theorem comparisonD3Schedule_valid_cnot_flow : comparisonD3Schedule.isValidCnotFlow = true := by
   decide +kernel
 
-/-- **Permanent Negative-Control Regression Test (Astra Audit Fix #2):**
+/-- **Permanent Negative-Control Regression Test (Swapped-Slot Crossing Bug):**
     Swapping X-check slots 1 and 5 of IBM's standard schedule is REJECTED by `isValidCnotFlow`! -/
-theorem neg_control_astra_swapped_slot_rejected :
-    astraSwappedSlotSchedule.isValidCnotFlow = false := by
+theorem neg_control_swapped_slot_rejected :
+    swappedSlotSchedule.isValidCnotFlow = false := by
   decide +kernel
 
 /-! ### 2. IBM Basis-Specific Reset Convention vs. Two-Sector Reset Clearing -/
@@ -1290,7 +1290,7 @@ private theorem ibmCycle_preserves_ResetDiffInv (sec : Sector) (sched : Schedule
     (((((ms.drop pPrepX.length).drop pBody1.length).drop pMeasZ.length).drop pBody2.length).drop pMeasX.length)
     _ _ _ (h5.1 ▸ h4_inv)
 
-/-- **Reset-Convention Equivalence Modulo Stabilizers (Astra Audit Fix #3):**
+/-- **Reset-Convention Equivalence Modulo Stabilizers:**
     For ANY round count `R : Nat`, ANY valid schedule `sched` (`sched.isValidCnotFlow = true`),
     BOTH sectors `sec ∈ {X, Z}`, and ANY physical fault history `hist : List PhysFault` on
     `ibmBB72CircuitR R sched`:

@@ -1248,7 +1248,7 @@ theorem neg_control_stim_mutated_observable :
   Option.isNone_iff_eq_none.mp (by decide +kernel)
 
 set_option maxHeartbeats 1000000 in
-/-- `.stim` Negative Control 5 (Astra Phase-2 Audit Regression): Relocating the cycle-1 Z-detector
+/-- `.stim` Negative Control 5: Relocating the cycle-1 Z-detector
     block (1-based lines 115–150) immediately after the cycle-1 `MX` readout (1-based line 157)
     produces a deterministic distance-1 Stim circuit while keeping all gates, noise, and literal
     `rec[-k]` offsets verbatim. Resolving `rec[-k]` against the complete chronological measurement
@@ -1260,7 +1260,7 @@ theorem neg_control_stim_relocated_detector_block :
   Option.isNone_iff_eq_none.mp (by decide +kernel)
 
 set_option maxHeartbeats 1000000 in
-/-- `.stim` Negative Control 6 (Astra Phase-2 Audit Regression): Replacing `DEPOLARIZE2(0.001)`
+/-- `.stim` Negative Control 6: Replacing `DEPOLARIZE2(0.001)`
     with `DEPOLARIZE2(0e1)` (which Stim parses as probability zero) is rejected (`none`). -/
 theorem neg_control_stim_zero_exp_noise :
     let bad := replaceStimLine pinnedStimR6ZLines 5

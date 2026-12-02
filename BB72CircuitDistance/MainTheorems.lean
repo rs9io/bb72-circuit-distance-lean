@@ -377,7 +377,7 @@ theorem neg_control_dropped_readout :
       SectorX.keys SectorX.buckets SectorX.keyTrie = false := by
   decide +kernel
 
-/-- Negative control 5 (Astra Audit Fix #4): Corrupting the ACTUAL X-sector dual separator
+/-- Negative control 5: Corrupting the ACTUAL X-sector dual separator
     for the hitting 5-tuple `(0, 67, 87, 96, 107)` inside `SectorX.sepTrie` (`v7.v6.v1`)
     causes `checkOrbitRep ... 0` to FAIL (`false`). -/
 theorem neg_control_corrupted_real_separator_X :
